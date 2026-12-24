@@ -1,0 +1,76 @@
+@startuml
+left to right direction
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F4F8FC
+  BorderColor #2F5D8A
+  ArrowColor #2F5D8A
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #2F5D8A
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #2F5D8A
+}
+
+actor "Пользователь" as User
+
+rectangle "IT Team Finder" {
+  usecase "Просмотр специалистов" as UC_View
+  usecase "Поиск специалистов" as UC_Search
+  usecase "Подбор кандидатов" as UC_Match
+  usecase "Просмотр откликов" as UC_Apps
+  usecase "Управление вакансиями" as UC_VacancyMgmt
+  usecase "Создание проекта" as UC_Project
+  usecase "Создание вакансии" as UC_VacancyCreate
+  usecase "Формирование проектной команды" as UC_Team
+
+  usecase "Просмотр информации\nо специалисте" as UC_ViewInfo
+  usecase "Сортировка специалистов" as UC_Sort
+  usecase "Фильтрация специалистов" as UC_Filter
+  usecase "Просмотр деталей отклика" as UC_AppDetails
+  usecase "Фильтрация откликов\nпо статусу" as UC_AppFilter
+  usecase "Закрытие вакансии" as UC_Close
+  usecase "Редактирование вакансии" as UC_Edit
+
+  usecase "Указание навыков и опыта" as INC_Skills
+  usecase "Сравнение навыков кандидатов\nс требованиями" as INC_Compare
+  usecase "Поиск по требованиям\nвакансии" as INC_ReqSearch
+  usecase "Ввод названия и описания\nпроекта" as INC_ProjInfo
+  usecase "Указание сроков проекта" as INC_ProjDates
+  usecase "Указание требований\nк вакансии" as INC_VacReq
+  usecase "Выбор специалистов" as INC_Select
+  usecase "Назначение ролей\nв команде" as INC_Roles
+}
+
+User --> UC_View
+User --> UC_Search
+User --> UC_Match
+User --> UC_Apps
+User --> UC_VacancyMgmt
+User --> UC_Project
+User --> UC_VacancyCreate
+User --> UC_Team
+
+UC_ViewInfo ..> UC_View : <<extend>>
+UC_Sort ..> UC_View : <<extend>>
+UC_Filter ..> UC_View : <<extend>>
+UC_AppDetails ..> UC_Apps : <<extend>>
+UC_AppFilter ..> UC_Apps : <<extend>>
+UC_Close ..> UC_VacancyMgmt : <<extend>>
+UC_Edit ..> UC_VacancyMgmt : <<extend>>
+UC_VacancyCreate ..> UC_VacancyMgmt : <<extend>>
+
+UC_Search ..> INC_Skills : <<include>>
+UC_Match ..> INC_Compare : <<include>>
+UC_Match ..> INC_ReqSearch : <<include>>
+UC_Project ..> INC_ProjInfo : <<include>>
+UC_Project ..> INC_ProjDates : <<include>>
+UC_VacancyCreate ..> INC_VacReq : <<include>>
+UC_Team ..> INC_Select : <<include>>
+UC_Team ..> INC_Roles : <<include>>
+@enduml

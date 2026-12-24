@@ -1,0 +1,59 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #F4F8FC
+  BorderColor #2F5D8A
+  ArrowColor #2F5D8A
+}
+package "Интерфейсы" {
+  [CliRunner\n(консольные команды)] as CLI
+  [ItTeamFinderClient\n(фасад API)] as Client
+}
+package "Бизнес-логика" {
+  [ItTeamFinderService] as Service
+  [Validator] as Validator
+  [HistoryService] as HistoryService
+}
+package "Конфигурация" {
+  [AppConfig / ConfigReader] as Config
+  [properties / YAML / XML] as ConfigFiles
+}
+package "Хранилище данных" {
+  [DataProviderRegistry] as Registry
+  [IDataProvider] as IProvider
+  [DataProviderCsv] as Csv
+  [DataProviderXml] as Xml
+  [DataProviderJdbc] as Jdbc
+  [InMemoryDataProvider] as Memory
+}
+package "История изменений" {
+  [HistoryRepository] as IHistory
+  [MongoHistoryRepository] as Mongo
+  [InMemoryHistoryRepository] as MemHistory
+  [FallbackHistoryRepository] as Fallback
+  [HistoryConverter\n(JSON / Map)] as Converter
+}
+
+CLI --> Client
+Client --> Service
+Client --> Config
+Config --> ConfigFiles
+Service --> Validator
+Service --> Registry
+Service --> HistoryService
+Registry --> IProvider
+IProvider <|.. Csv
+IProvider <|.. Xml
+IProvider <|.. Jdbc
+IProvider <|.. Memory
+HistoryService --> IHistory
+HistoryService --> Converter
+IHistory <|.. Mongo
+IHistory <|.. MemHistory
+IHistory <|.. Fallback
+Fallback --> Mongo
+Fallback --> MemHistory
+Mongo ..> Converter
+@enduml

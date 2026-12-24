@@ -1,0 +1,208 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam nodesep 12
+skinparam ranksep 25
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F8FBFE
+  BorderColor #2F5D8A
+  ArrowColor #2F5D8A
+  HeaderBackgroundColor #DCEAF7
+}
+hide empty members
+package "model" {
+  interface Identifiable {
+    + getId() : UUID
+    + setId(UUID) : void
+  }
+  abstract class Person {
+    - id : UUID
+    - fullName : String
+    - email : String
+    + getId() : UUID
+    + setId(UUID) : void
+    + getFullName() : String
+    + setFullName(String) : void
+    + getEmail() : String
+    + setEmail(String) : void
+  }
+  class Employee {
+    - position : String
+    - experienceYears : int
+    - departmentId : UUID
+    + getPosition() : String
+    + setPosition(String) : void
+    + getExperienceYears() : int
+    + setExperienceYears(int) : void
+    + getDepartmentId() : UUID
+    + setDepartmentId(UUID) : void
+  }
+  class Recruiter {
+    - specialization : String
+    + getSpecialization() : String
+    + setSpecialization(String) : void
+  }
+  class Department {
+    - id : UUID
+    - name : String
+    - description : String
+    + getId() : UUID
+    + setId(UUID) : void
+    + getName() : String
+    + setName(String) : void
+    + getDescription() : String
+    + setDescription(String) : void
+  }
+  class Skill {
+    - id : UUID
+    - name : String
+    - category : String
+    + getId() : UUID
+    + setId(UUID) : void
+    + getName() : String
+    + setName(String) : void
+    + getCategory() : String
+    + setCategory(String) : void
+  }
+  class EmployeeSkill {
+    - id : UUID
+    - employeeId : UUID
+    - skillId : UUID
+    - proficiencyLevel : int
+    - experienceMonths : int
+    + getId() : UUID
+    + setId(UUID) : void
+    + getEmployeeId() : UUID
+    + setEmployeeId(UUID) : void
+    + getSkillId() : UUID
+    + setSkillId(UUID) : void
+    + getProficiencyLevel() : int
+    + setProficiencyLevel(int) : void
+    + getExperienceMonths() : int
+    + setExperienceMonths(int) : void
+  }
+  class Vacancy {
+    - id : UUID
+    - title : String
+    - description : String
+    - status : VacancyStatus
+    - recruiterId : UUID
+    - createdAt : LocalDate
+    + getId() : UUID
+    + setId(UUID) : void
+    + getTitle() : String
+    + setTitle(String) : void
+    + getDescription() : String
+    + setDescription(String) : void
+    + getStatus() : VacancyStatus
+    + setStatus(VacancyStatus) : void
+    + getRecruiterId() : UUID
+    + setRecruiterId(UUID) : void
+    + getCreatedAt() : LocalDate
+    + setCreatedAt(LocalDate) : void
+  }
+  class VacancySkill {
+    - id : UUID
+    - vacancyId : UUID
+    - skillId : UUID
+    - requiredLevel : int
+    + getId() : UUID
+    + setId(UUID) : void
+    + getVacancyId() : UUID
+    + setVacancyId(UUID) : void
+    + getSkillId() : UUID
+    + setSkillId(UUID) : void
+    + getRequiredLevel() : int
+    + setRequiredLevel(int) : void
+  }
+  class Application {
+    - id : UUID
+    - vacancyId : UUID
+    - employeeId : UUID
+    - createdAt : LocalDate
+    - status : ApplicationStatus
+    + getId() : UUID
+    + setId(UUID) : void
+    + getVacancyId() : UUID
+    + setVacancyId(UUID) : void
+    + getEmployeeId() : UUID
+    + setEmployeeId(UUID) : void
+    + getCreatedAt() : LocalDate
+    + setCreatedAt(LocalDate) : void
+    + getStatus() : ApplicationStatus
+    + setStatus(ApplicationStatus) : void
+  }
+  class Project {
+    - id : UUID
+    - name : String
+    - description : String
+    - startDate : LocalDate
+    - endDate : LocalDate
+    + getId() : UUID
+    + setId(UUID) : void
+    + getName() : String
+    + setName(String) : void
+    + getDescription() : String
+    + setDescription(String) : void
+    + getStartDate() : LocalDate
+    + setStartDate(LocalDate) : void
+    + getEndDate() : LocalDate
+    + setEndDate(LocalDate) : void
+  }
+  class Assignment {
+    - id : UUID
+    - projectId : UUID
+    - employeeId : UUID
+    - role : String
+    - startDate : LocalDate
+    - endDate : LocalDate
+    + getId() : UUID
+    + setId(UUID) : void
+    + getProjectId() : UUID
+    + setProjectId(UUID) : void
+    + getEmployeeId() : UUID
+    + setEmployeeId(UUID) : void
+    + getRole() : String
+    + setRole(String) : void
+    + getStartDate() : LocalDate
+    + setStartDate(LocalDate) : void
+    + getEndDate() : LocalDate
+    + setEndDate(LocalDate) : void
+  }
+  enum VacancyStatus {
+    OPEN
+    CLOSED
+  }
+  enum ApplicationStatus {
+    NEW
+    IN_REVIEW
+    ACCEPTED
+    REJECTED
+  }
+}
+
+Person ..|> Identifiable
+Department ..|> Identifiable
+Skill ..|> Identifiable
+Vacancy ..|> Identifiable
+Project ..|> Identifiable
+EmployeeSkill ..|> Identifiable
+VacancySkill ..|> Identifiable
+Application ..|> Identifiable
+Assignment ..|> Identifiable
+Person <|-- Employee
+Person <|-- Recruiter
+Department "1" o-- "0..*" Employee : работает в >
+Recruiter "1" o-- "0..*" Vacancy : публикует >
+Employee "1" *-- "0..*" EmployeeSkill : имеет >
+Skill "1" o-- "0..*" EmployeeSkill : используется в >
+Vacancy "1" *-- "0..*" VacancySkill : требует >
+Skill "1" o-- "0..*" VacancySkill : указан в >
+Vacancy "1" o-- "0..*" Application : получает >
+Employee "1" -- "0..*" Application : подаёт >
+Project "1" *-- "0..*" Assignment : включает >
+Employee "1" -- "0..*" Assignment : назначен >
+Vacancy ..> VacancyStatus
+Application ..> ApplicationStatus
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam state {
+  BackgroundColor #F4F8FC
+  BorderColor #2F5D8A
+  ArrowColor #2F5D8A
+}
+title Диаграмма состояний отклика (Application)
+
+[*] --> NEW : createApplication
+NEW : Отклик создан
+NEW --> IN_REVIEW : updateApplicationStatus(IN_REVIEW)
+NEW --> REJECTED : updateApplicationStatus(REJECTED)
+IN_REVIEW : Отклик на рассмотрении
+IN_REVIEW --> ACCEPTED : updateApplicationStatus(ACCEPTED)
+IN_REVIEW --> REJECTED : updateApplicationStatus(REJECTED)
+ACCEPTED : Отклик принят (терминальный)
+REJECTED : Отклик отклонён (терминальный)
+ACCEPTED --> [*]
+REJECTED --> [*]
+@enduml

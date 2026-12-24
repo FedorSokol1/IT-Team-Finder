@@ -1,0 +1,35 @@
+@startuml
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam node {
+  BackgroundColor #F4F8FC
+  BorderColor #2F5D8A
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #2F5D8A
+}
+node "Рабочая станция пользователя" {
+  node "JVM 11+" {
+    artifact "itteamfinder.jar" as Jar
+    component "CLI / Java API" as App
+  }
+  folder "Файлы конфигурации" {
+    artifact "environment.properties / .property"
+    artifact "environment.yml / environment.xml"
+    artifact "log4j2.xml"
+  }
+  folder "Локальные данные" {
+    artifact "data/csv/*.csv"
+    artifact "data/xml/*.xml"
+    artifact "logs/itteamfinder.log"
+  }
+  database "HSQLDB / MySQL" as RDBMS
+  node "MongoDB (опционально)" as MongoServer
+}
+Jar ..> App : запуск
+App --> RDBMS : JDBC (db.platform)
+App --> MongoServer : mongodb:// (history.type=mongo)
+App --> "data/csv/*.csv" : CSV-провайдер
+App --> "data/xml/*.xml" : XML-провайдер
+@enduml

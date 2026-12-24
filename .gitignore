@@ -1,0 +1,20 @@
+# Сборочные артефакты Maven
+/target/
+
+# Журналы и данные, создаваемые приложением при запуске
+/logs/
+/data/
+
+# Локальные скрипты и настройки IDE
+/run-demo.cmd
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Служебные файлы ОС и журналы
+*.log
+Thumbs.db
+.DS_Store
