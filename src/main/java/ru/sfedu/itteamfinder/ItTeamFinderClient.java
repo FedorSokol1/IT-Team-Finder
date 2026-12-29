@@ -3,6 +3,7 @@ package ru.sfedu.itteamfinder;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ru.sfedu.itteamfinder.api.ItTeamFinderService;
+import ru.sfedu.itteamfinder.api.cli.CliMenu;
 import ru.sfedu.itteamfinder.api.cli.CliRunner;
 import ru.sfedu.itteamfinder.api.dto.ApplicationDetails;
 import ru.sfedu.itteamfinder.api.dto.CandidateMatch;
@@ -125,7 +126,11 @@ public class ItTeamFinderClient implements AutoCloseable {
         int exitCode;
         try {
             AppConfig config = ConfigUtils.loadDefault();
-            exitCode = CliRunner.run(args, config);
+            if (args == null || args.length == 0) {
+                exitCode = CliMenu.run(config);
+            } else {
+                exitCode = CliRunner.run(args, config);
+            }
         } catch (RuntimeException ex) {
             LOG.error("Критическая ошибка запуска приложения: {}", ex.getMessage(), ex);
             exitCode = 1;

@@ -36,7 +36,7 @@ class DataProviderCsvTest extends AbstractDataProviderTest {
         String content = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
         assertTrue(content.startsWith("id,name,description"));
         assertTrue(content.contains("\"Backend-разработка; кавычки \"\"тест\"\"\""));
-        assertEquals(department, registry.get(Department.class).getRecordById(department.getId()).orElseThrow());
+        assertEquals(department, registry.get(Department.class).getRecordById(department.getId()).get());
     }
 
     @Test

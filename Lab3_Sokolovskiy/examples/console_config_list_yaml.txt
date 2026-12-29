@@ -1,0 +1,10 @@
+Чтение List<String> demo.planets из YAML и properties (config-list --file)
+==============================================================================
+
+$ java -jar target\itteamfinder.jar config-list --key=demo.planets --file=src/main/resources/environment.yml
+2026-12-25 11:13:49.184 [main] INFO  ru.sfedu.itteamfinder.api.cli.CliRunner - List<String> для ключа 'demo.planets': [Земля, Сатурн, Марс, Венера]
+EXIT=0
+
+$ java -jar target\itteamfinder.jar config-list --key=demo.planets --file=src/main/resources/environment.properties
+2026-12-25 11:13:50.152 [main] INFO  ru.sfedu.itteamfinder.api.cli.CliRunner - List<String> для ключа 'demo.planets': [Земля, Сатурн, Марс, Венера]
+EXIT=0

@@ -73,6 +73,6 @@ class DataProviderJdbcTest extends AbstractDataProviderTest {
         provider.initDataSource();
         provider.saveRecord(assignment);
         assertTrue(provider.getRecordById(assignment.getId()).isPresent());
-        assertEquals("Техлид", provider.getRecordById(assignment.getId()).orElseThrow().getRole());
+        assertEquals("Техлид", provider.getRecordById(assignment.getId()).get().getRole());
     }
 }

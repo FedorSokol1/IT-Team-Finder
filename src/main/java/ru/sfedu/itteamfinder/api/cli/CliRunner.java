@@ -106,13 +106,13 @@ public final class CliRunner {
                     return withClient(config, client -> {
                         Department department = client.createDepartment(
                                 required(options, "name"), optional(options, "description", ""))
-                                .orElseThrow();
+                                .get();
                         LOG.info("Создано подразделение: {}", department);
                     });
                 case "create-skill":
                     return withClient(config, client -> {
                         Skill skill = client.createSkill(required(options, "name"),
-                                optional(options, "category", "общие")).orElseThrow();
+                                optional(options, "category", "общие")).get();
                         LOG.info("Создан навык: {}", skill);
                     });
                 case "create-employee":
@@ -122,7 +122,7 @@ public final class CliRunner {
                                 required(options, "email"),
                                 required(options, "position"),
                                 intOption(options, "experience-years", 0),
-                                uuidRequired(options, "department-id")).orElseThrow();
+                                uuidRequired(options, "department-id")).get();
                         LOG.info("Создан сотрудник: {}", employee);
                     });
                 case "create-vacancy":
@@ -130,7 +130,7 @@ public final class CliRunner {
                         Vacancy vacancy = client.createVacancy(
                                 required(options, "title"),
                                 optional(options, "description", "Описание вакансии"),
-                                uuidRequired(options, "recruiter-id")).orElseThrow();
+                                uuidRequired(options, "recruiter-id")).get();
                         LOG.info("Создана вакансия: {}", vacancy);
                     });
                 case "view-specialist":
@@ -272,44 +272,44 @@ public final class CliRunner {
             LOG.info("===== Демонстрационный сценарий IT Team Finder =====");
 
             Department backend = client.createDepartment("Backend-разработка", "Подразделение серверной разработки")
-                    .orElseThrow();
+                    .get();
             Department analytics = client.createDepartment("Аналитика", "Подразделение анализа данных")
-                    .orElseThrow();
+                    .get();
             LOG.info("Подразделения: {}; {}", backend.getName(), analytics.getName());
 
             Recruiter recruiter = client.createRecruiter("Иванова Мария Сергеевна", "recruiter@itteamfinder.ru",
-                    "IT-рекрутинг").orElseThrow();
+                    "IT-рекрутинг").get();
             LOG.info("Рекрутер: {}", recruiter.getFullName());
 
-            Skill java = client.createSkill("Java", "Языки программирования").orElseThrow();
-            Skill sql = client.createSkill("SQL", "Базы данных").orElseThrow();
-            Skill spring = client.createSkill("Spring Boot", "Фреймворки").orElseThrow();
-            Skill ml = client.createSkill("Машинное обучение", "Data Science").orElseThrow();
+            Skill java = client.createSkill("Java", "Языки программирования").get();
+            Skill sql = client.createSkill("SQL", "Базы данных").get();
+            Skill spring = client.createSkill("Spring Boot", "Фреймворки").get();
+            Skill ml = client.createSkill("Машинное обучение", "Data Science").get();
 
             Employee petrov = client.createEmployee("Петров Алексей Иванович", "petrov@itteamfinder.ru",
-                    "Backend-разработчик", 5, backend.getId()).orElseThrow();
+                    "Backend-разработчик", 5, backend.getId()).get();
             Employee smirnova = client.createEmployee("Смирнова Ольга Павловна", "smirnova@itteamfinder.ru",
-                    "Backend-разработчик", 3, backend.getId()).orElseThrow();
+                    "Backend-разработчик", 3, backend.getId()).get();
             Employee kuznetsov = client.createEmployee("Кузнецов Дмитрий Олегович",
-                    "kuznetsov@itteamfinder.ru", "Аналитик данных", 2, analytics.getId()).orElseThrow();
+                    "kuznetsov@itteamfinder.ru", "Аналитик данных", 2, analytics.getId()).get();
             Employee novikova = client.createEmployee("Новикова Анна Викторовна", "novikova@itteamfinder.ru",
-                    "Backend-разработчик", 1, backend.getId()).orElseThrow();
+                    "Backend-разработчик", 1, backend.getId()).get();
 
-            client.addEmployeeSkill(petrov.getId(), java.getId(), 5, 60).orElseThrow();
-            client.addEmployeeSkill(petrov.getId(), sql.getId(), 4, 48).orElseThrow();
-            client.addEmployeeSkill(petrov.getId(), spring.getId(), 4, 36).orElseThrow();
-            client.addEmployeeSkill(smirnova.getId(), java.getId(), 3, 30).orElseThrow();
-            client.addEmployeeSkill(smirnova.getId(), sql.getId(), 4, 36).orElseThrow();
-            client.addEmployeeSkill(kuznetsov.getId(), sql.getId(), 4, 24).orElseThrow();
-            client.addEmployeeSkill(kuznetsov.getId(), ml.getId(), 3, 18).orElseThrow();
-            client.addEmployeeSkill(novikova.getId(), java.getId(), 2, 12).orElseThrow();
+            client.addEmployeeSkill(petrov.getId(), java.getId(), 5, 60).get();
+            client.addEmployeeSkill(petrov.getId(), sql.getId(), 4, 48).get();
+            client.addEmployeeSkill(petrov.getId(), spring.getId(), 4, 36).get();
+            client.addEmployeeSkill(smirnova.getId(), java.getId(), 3, 30).get();
+            client.addEmployeeSkill(smirnova.getId(), sql.getId(), 4, 36).get();
+            client.addEmployeeSkill(kuznetsov.getId(), sql.getId(), 4, 24).get();
+            client.addEmployeeSkill(kuznetsov.getId(), ml.getId(), 3, 18).get();
+            client.addEmployeeSkill(novikova.getId(), java.getId(), 2, 12).get();
 
             Vacancy vacancy = client.createVacancy("Backend-разработчик (Java)",
                     "Разработка микросервисов на Java и Spring Boot, проектирование схем БД.",
-                    recruiter.getId()).orElseThrow();
-            client.addVacancyRequirement(vacancy.getId(), java.getId(), 4).orElseThrow();
-            client.addVacancyRequirement(vacancy.getId(), sql.getId(), 3).orElseThrow();
-            client.addVacancyRequirement(vacancy.getId(), spring.getId(), 3).orElseThrow();
+                    recruiter.getId()).get();
+            client.addVacancyRequirement(vacancy.getId(), java.getId(), 4).get();
+            client.addVacancyRequirement(vacancy.getId(), sql.getId(), 3).get();
+            client.addVacancyRequirement(vacancy.getId(), spring.getId(), 3).get();
 
             LOG.info("--- Поиск специалистов по навыку Java (уровень >= 3), опыт >= 2 ---");
             List<Employee> searched = client.searchSpecialists(null, null, 2, java.getId(), 3);
@@ -328,20 +328,20 @@ public final class CliRunner {
                         match.getTotalRequirements(), match.getDetails());
             }
 
-            Application application = client.createApplication(vacancy.getId(), petrov.getId()).orElseThrow();
-            client.updateApplicationStatus(application.getId(), ApplicationStatus.IN_REVIEW).orElseThrow();
-            client.updateApplicationStatus(application.getId(), ApplicationStatus.ACCEPTED).orElseThrow();
+            Application application = client.createApplication(vacancy.getId(), petrov.getId()).get();
+            client.updateApplicationStatus(application.getId(), ApplicationStatus.IN_REVIEW).get();
+            client.updateApplicationStatus(application.getId(), ApplicationStatus.ACCEPTED).get();
             client.viewApplicationDetails(application.getId())
                     .ifPresent(details -> LOG.info("Детали отклика: {}", details));
 
             LocalDate today = LocalDate.now();
             Project project = client.createProject("Портал подбора IT-команд",
                     "Создание веб-портала для подбора специалистов в проектные команды.",
-                    today, today.plusMonths(3)).orElseThrow();
+                    today, today.plusMonths(3)).get();
             Assignment lead = client.assignEmployeeToProject(project.getId(), petrov.getId(),
-                    "Техлид", today, today.plusMonths(3)).orElseThrow();
+                    "Техлид", today, today.plusMonths(3)).get();
             Assignment analyst = client.assignEmployeeToProject(project.getId(), kuznetsov.getId(),
-                    "Аналитик данных", today, today.plusMonths(2)).orElseThrow();
+                    "Аналитик данных", today, today.plusMonths(2)).get();
             LOG.info("Команда проекта '{}': {}", project.getName(),
                     client.getAssignmentsByProject(project.getId()));
 
@@ -369,7 +369,7 @@ public final class CliRunner {
         LocalDate end = options.containsKey("end-date")
                 ? LocalDate.parse(options.get("end-date")) : start.plusMonths(1);
         Assignment assignment = client.assignEmployeeToProject(projectId, employeeId, role, start, end)
-                .orElseThrow();
+                .get();
         LOG.info("Сотрудник назначен на проект: {}", assignment);
     }
 
@@ -397,7 +397,8 @@ public final class CliRunner {
 
     private static void printHelp() {
         LOG.info("IT Team Finder — консольный интерфейс библиотеки подбора IT-специалистов");
-        LOG.info("Использование: java -jar itteamfinder.jar <команда> [--параметр=значение ...]");
+        LOG.info("Интерактивное меню: java -jar itteamfinder.jar (без аргументов)");
+        LOG.info("Командный режим: java -jar itteamfinder.jar <команда> [--параметр=значение ...]");
         LOG.info("Команды:");
         LOG.info("  help                                        — справка");
         LOG.info("  system-info                                 — информация о системе и тест журналирования");

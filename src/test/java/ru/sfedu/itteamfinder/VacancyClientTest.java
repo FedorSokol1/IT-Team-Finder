@@ -30,24 +30,24 @@ class VacancyClientTest extends TestBase {
     void vacancyCrudAndClosingPositive() {
         Recruiter recruiter = recruiter("Иванова Мария");
         Vacancy created = client.createVacancy("  Backend-разработчик ", " Разработка сервисов ",
-                recruiter.getId()).orElseThrow();
+                recruiter.getId()).get();
         assertEquals("Backend-разработчик", created.getTitle());
         assertEquals("Разработка сервисов", created.getDescription());
         assertEquals(VacancyStatus.OPEN, created.getStatus());
         assertEquals(recruiter.getId(), created.getRecruiterId());
         assertEquals(LocalDate.now(), created.getCreatedAt());
-        assertEquals(created, client.getVacancyById(created.getId()).orElseThrow());
+        assertEquals(created, client.getVacancyById(created.getId()).get());
         assertEquals(1, client.getAllVacancies().size());
 
         Vacancy updated = client.updateVacancy(created.getId(), "Senior Backend-разработчик",
-                "Обновлённое описание").orElseThrow();
+                "Обновлённое описание").get();
         assertEquals("Senior Backend-разработчик", updated.getTitle());
         assertEquals("Обновлённое описание", updated.getDescription());
         assertEquals(VacancyStatus.OPEN, updated.getStatus());
 
-        Vacancy closed = client.closeVacancy(created.getId()).orElseThrow();
+        Vacancy closed = client.closeVacancy(created.getId()).get();
         assertEquals(VacancyStatus.CLOSED, closed.getStatus());
-        assertEquals(VacancyStatus.CLOSED, client.getVacancyById(created.getId()).orElseThrow().getStatus());
+        assertEquals(VacancyStatus.CLOSED, client.getVacancyById(created.getId()).get().getStatus());
 
         assertTrue(client.deleteVacancy(created.getId()));
         assertFalse(client.getVacancyById(created.getId()).isPresent());
@@ -69,7 +69,7 @@ class VacancyClientTest extends TestBase {
     @Test
     void vacancyNegativeScenarios() {
         Recruiter recruiter = recruiter("Иванова Мария");
-        Vacancy vacancy = client.createVacancy("Backend", "Описание", recruiter.getId()).orElseThrow();
+        Vacancy vacancy = client.createVacancy("Backend", "Описание", recruiter.getId()).get();
 
         assertThrows(ValidationException.class, () -> client.createVacancy("", "Описание", recruiter.getId()));
         assertThrows(ValidationException.class, () -> client.createVacancy("Backend", " ", recruiter.getId()));
@@ -90,25 +90,25 @@ class VacancyClientTest extends TestBase {
         client.closeVacancy(vacancy.getId());
         assertThrows(ValidationException.class, () -> client.closeVacancy(vacancy.getId()));
         assertThrows(ValidationException.class, () -> client.updateVacancy(vacancy.getId(), "Новое", "Описание"));
-        assertEquals(VacancyStatus.CLOSED, client.getVacancyById(vacancy.getId()).orElseThrow().getStatus());
+        assertEquals(VacancyStatus.CLOSED, client.getVacancyById(vacancy.getId()).get().getStatus());
     }
 
     @Test
     void vacancyRequirementsCrudPositive() {
         Recruiter recruiter = recruiter("Иванова Мария");
-        Vacancy vacancy = client.createVacancy("Backend", "Описание", recruiter.getId()).orElseThrow();
+        Vacancy vacancy = client.createVacancy("Backend", "Описание", recruiter.getId()).get();
         Skill java = skill("Java");
         Skill sql = skill("SQL");
 
-        VacancySkill first = client.addVacancyRequirement(vacancy.getId(), java.getId(), 4).orElseThrow();
-        VacancySkill second = client.addVacancyRequirement(vacancy.getId(), sql.getId(), 3).orElseThrow();
-        assertEquals(first, client.getVacancyRequirementById(first.getId()).orElseThrow());
+        VacancySkill first = client.addVacancyRequirement(vacancy.getId(), java.getId(), 4).get();
+        VacancySkill second = client.addVacancyRequirement(vacancy.getId(), sql.getId(), 3).get();
+        assertEquals(first, client.getVacancyRequirementById(first.getId()).get());
         assertEquals(2, client.getVacancyRequirements(vacancy.getId()).size());
         assertEquals(2, client.getAllVacancyRequirements().size());
 
-        VacancySkill updated = client.updateVacancyRequirement(first.getId(), 5).orElseThrow();
+        VacancySkill updated = client.updateVacancyRequirement(first.getId(), 5).get();
         assertEquals(5, updated.getRequiredLevel());
-        assertEquals(updated, client.getVacancyRequirementById(first.getId()).orElseThrow());
+        assertEquals(updated, client.getVacancyRequirementById(first.getId()).get());
 
         assertTrue(client.deleteVacancyRequirement(second.getId()));
         assertFalse(client.getVacancyRequirementById(second.getId()).isPresent());
@@ -118,10 +118,10 @@ class VacancyClientTest extends TestBase {
     @Test
     void vacancyRequirementsNegativeScenarios() {
         Recruiter recruiter = recruiter("Иванова Мария");
-        Vacancy vacancy = client.createVacancy("Backend", "Описание", recruiter.getId()).orElseThrow();
+        Vacancy vacancy = client.createVacancy("Backend", "Описание", recruiter.getId()).get();
         Skill java = skill("Java");
         Skill sql = skill("SQL");
-        VacancySkill requirement = client.addVacancyRequirement(vacancy.getId(), java.getId(), 4).orElseThrow();
+        VacancySkill requirement = client.addVacancyRequirement(vacancy.getId(), java.getId(), 4).get();
 
         assertThrows(ValidationException.class, () -> client.addVacancyRequirement(null, java.getId(), 4));
         assertThrows(ValidationException.class, () -> client.addVacancyRequirement(vacancy.getId(), null, 4));
@@ -153,12 +153,12 @@ class VacancyClientTest extends TestBase {
     @Test
     void deleteVacancyCascadesRequirementsAndApplications() {
         Recruiter recruiter = recruiter("Иванова Мария");
-        Vacancy vacancy = client.createVacancy("Backend", "Описание", recruiter.getId()).orElseThrow();
+        Vacancy vacancy = client.createVacancy("Backend", "Описание", recruiter.getId()).get();
         Skill java = skill("Java");
-        VacancySkill requirement = client.addVacancyRequirement(vacancy.getId(), java.getId(), 4).orElseThrow();
+        VacancySkill requirement = client.addVacancyRequirement(vacancy.getId(), java.getId(), 4).get();
         Department department = department("Backend");
         Employee employee = employee("Петров", "Backend-разработчик", 3, department.getId());
-        Application application = client.createApplication(vacancy.getId(), employee.getId()).orElseThrow();
+        Application application = client.createApplication(vacancy.getId(), employee.getId()).get();
 
         assertTrue(client.deleteVacancy(vacancy.getId()));
 

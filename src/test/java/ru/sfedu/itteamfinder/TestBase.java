@@ -73,21 +73,21 @@ public abstract class TestBase {
     }
 
     protected Department department(String name) {
-        return client.createDepartment(name, "Описание подразделения " + name).orElseThrow();
+        return client.createDepartment(name, "Описание подразделения " + name).get();
     }
 
     protected Recruiter recruiter(String name) {
         return client.createRecruiter(name, "recruiter" + Math.abs(name.hashCode()) + "@example.com",
-                "IT-рекрутинг").orElseThrow();
+                "IT-рекрутинг").get();
     }
 
     protected Skill skill(String name) {
-        return client.createSkill(name, "Категория " + name).orElseThrow();
+        return client.createSkill(name, "Категория " + name).get();
     }
 
     protected Employee employee(String name, String position, int experience, UUID departmentId) {
         return client.createEmployee(name, "user" + Math.abs(name.hashCode()) + "@example.com",
-                position, experience, departmentId).orElseThrow();
+                position, experience, departmentId).get();
     }
 
     protected LocalDate today() {

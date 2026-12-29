@@ -30,23 +30,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class StorageIntegrationTest extends TestBase {
 
     private void runScenario(ItTeamFinderClient api) {
-        Department backend = api.createDepartment("Backend-разработка", "Серверная разработка").orElseThrow();
+        Department backend = api.createDepartment("Backend-разработка", "Серверная разработка").get();
         Recruiter recruiter = api.createRecruiter("Иванова Мария", "maria@example.com", "IT-рекрутинг")
-                .orElseThrow();
-        Skill java = api.createSkill("Java", "Языки программирования").orElseThrow();
-        Skill sql = api.createSkill("SQL", "Базы данных").orElseThrow();
+                .get();
+        Skill java = api.createSkill("Java", "Языки программирования").get();
+        Skill sql = api.createSkill("SQL", "Базы данных").get();
         Employee petrov = api.createEmployee("Петров Алексей", "petrov@example.com",
-                "Backend-разработчик", 5, backend.getId()).orElseThrow();
+                "Backend-разработчик", 5, backend.getId()).get();
         Employee smirnova = api.createEmployee("Смирнова Ольга", "smirnova@example.com",
-                "Backend-разработчик", 3, backend.getId()).orElseThrow();
-        api.addEmployeeSkill(petrov.getId(), java.getId(), 5, 60).orElseThrow();
-        api.addEmployeeSkill(petrov.getId(), sql.getId(), 4, 48).orElseThrow();
-        api.addEmployeeSkill(smirnova.getId(), java.getId(), 3, 24).orElseThrow();
+                "Backend-разработчик", 3, backend.getId()).get();
+        api.addEmployeeSkill(petrov.getId(), java.getId(), 5, 60).get();
+        api.addEmployeeSkill(petrov.getId(), sql.getId(), 4, 48).get();
+        api.addEmployeeSkill(smirnova.getId(), java.getId(), 3, 24).get();
 
         Vacancy vacancy = api.createVacancy("Backend-разработчик (Java)", "Микросервисы на Java",
-                recruiter.getId()).orElseThrow();
-        api.addVacancyRequirement(vacancy.getId(), java.getId(), 4).orElseThrow();
-        api.addVacancyRequirement(vacancy.getId(), sql.getId(), 3).orElseThrow();
+                recruiter.getId()).get();
+        api.addVacancyRequirement(vacancy.getId(), java.getId(), 4).get();
+        api.addVacancyRequirement(vacancy.getId(), sql.getId(), 3).get();
 
         List<Employee> found = api.searchSpecialists("Петров", null, 5, java.getId(), 5);
         assertEquals(1, found.size());
@@ -57,16 +57,16 @@ class StorageIntegrationTest extends TestBase {
         assertEquals(smirnova.getId(), candidates.get(1).getEmployee().getId());
         assertTrue(candidates.get(1).getScore() > 0.0 && candidates.get(1).getScore() < 100.0);
 
-        Application application = api.createApplication(vacancy.getId(), petrov.getId()).orElseThrow();
+        Application application = api.createApplication(vacancy.getId(), petrov.getId()).get();
         api.updateApplicationStatus(application.getId(), ApplicationStatus.IN_REVIEW);
         api.updateApplicationStatus(application.getId(), ApplicationStatus.ACCEPTED);
         assertEquals(1, api.viewApplicationsByStatus(ApplicationStatus.ACCEPTED).size());
 
         LocalDate start = LocalDate.now();
         LocalDate end = start.plusMonths(2);
-        Project project = api.createProject("Портал подбора команд", "Веб-портал", start, end).orElseThrow();
+        Project project = api.createProject("Портал подбора команд", "Веб-портал", start, end).get();
         Assignment assignment = api.assignEmployeeToProject(project.getId(), petrov.getId(), "Техлид",
-                start, end).orElseThrow();
+                start, end).get();
         assertEquals(1, api.getAssignmentsByProject(project.getId()).size());
         assertEquals(assignment.getId(), api.getAssignmentsByEmployee(petrov.getId()).get(0).getId());
 
@@ -93,7 +93,7 @@ class StorageIntegrationTest extends TestBase {
         try (ItTeamFinderClient api = new ItTeamFinderClient(config)) {
             assertEquals(StorageType.MEMORY, api.getStorageType());
             assertEquals(InMemoryHistoryRepository.class, api.getHistoryService().getRepository().getClass());
-            Department department = api.createDepartment("Backend", "Описание").orElseThrow();
+            Department department = api.createDepartment("Backend", "Описание").get();
             assertEquals(1, api.getAllHistory().size());
             assertTrue(api.getAllHistory().get(0).getObject().containsKey("name"));
             assertEquals(department.getId(), api.getAllDepartments().get(0).getId());
@@ -106,7 +106,7 @@ class StorageIntegrationTest extends TestBase {
         ItTeamFinderClient xmlClient = createClient(StorageType.XML);
         try {
             for (ItTeamFinderClient api : new ItTeamFinderClient[]{csvClient, xmlClient}) {
-                Department department = api.createDepartment("Backend", "Описание").orElseThrow();
+                Department department = api.createDepartment("Backend", "Описание").get();
                 api.createEmployee("Петров Алексей", "petrov@example.com", "Backend-разработчик",
                         5, department.getId());
             }

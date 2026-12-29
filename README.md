@@ -9,17 +9,17 @@
 - проекты и назначения сотрудников на проекты с контролем ролей и сроков;
 - просмотр, сортировка, фильтрация и многофакторный поиск специалистов;
 - подбор кандидатов на вакансию с объяснимой балльной оценкой (0–100 баллов);
-- хранение данных в CSV, XML, реляционной БД (HSQLDB/MySQL) или в памяти;
+- хранение данных в CSV, XML, реляционной БД (HSQLDB/MySQL/PostgreSQL) или в памяти;
 - история изменений в MongoDB (с автоматическим резервным хранением в памяти при недоступности MongoDB) и её преобразование в JSON/Map;
 - конфигурация в форматах `.properties`, `.yml`, `.xml` (включая `List<String>` и `Map<Integer, String>`);
 - журналирование Log4j2: консоль + прокручиваемый файл не более 500 КБ (до 2 архивных копий), конфигурация `log4j2.properties` и `log4j2.xml`;
 - обработка ошибок с демонстрацией `try/catch/finally` на файловых операциях;
-- 97 модульных и интеграционных тестов JUnit 5 (позитивные и негативные сценарии).
+- интерактивное консольное меню (запуск без аргументов), покрывающее все варианты использования диаграммы прецедентов, и командный режим CLI;
+- 99 модульных и интеграционных тестов JUnit 5 (позитивные и негативные сценарии).
 
 ## Требования
 
-- JDK 11 или выше (проверено на JDK 25 с `--release 11`);
-- Maven 3.8+ (для сборки).
+- JRE 8 или выше для запуска; JDK 11+ и Maven 3.8+ для сборки (`--release 8`, байткод Java 8);
 
 ## Сборка
 
@@ -31,10 +31,27 @@ mvn clean package       # сборка исполняемого JAR: target/itte
 ## Запуск
 
 ```bash
-java -jar target/itteamfinder.jar help
+java -jar target/itteamfinder.jar            # интерактивное меню (без аргументов)
+java -jar target/itteamfinder.jar help       # справка по командному режиму
 java -jar target/itteamfinder.jar demo
 java -Dconfig.path=environment.properties -jar target/itteamfinder.jar list-specialists
 ```
+
+### Интерактивное меню
+
+Запуск без аргументов открывает пошаговое меню (`CliMenu`). Оно включает разделы:
+
+1. **Специалисты** — просмотр, карточка, сортировка, фильтрация, поиск, создание/изменение/удаление, навыки специалиста.
+2. **Вакансии и требования** — создание, редактирование, закрытие, удаление вакансий, работа с требованиями.
+3. **Подбор кандидатов** — оценка соответствия кандидатов и поиск по требованиям вакансии.
+4. **Отклики** — просмотр, фильтр по статусу, детали, создание, смена статуса, удаление.
+5. **Проекты и команды** — проекты, назначения сотрудников, состав команды.
+6. **Справочники** — подразделения, рекрутеры, навыки.
+7. **История изменений** — все записи, фильтры по классу/статусу/объекту, поиск по id.
+8. **Сервис** — демо-сценарий, системная информация, конфигурация, файловые операции, полный список команд CLI (пункт 9 главного меню или `help`).
+0. **Выход**.
+
+В меню действует единый ввод: пустой ввод обычно отменяет действие, для подтверждений используется `y/n`, а элементы списков выбираются по номеру или UUID. Ошибки валидации перехватываются и выводятся сообщением, не завершая работу меню.
 
 По умолчанию конфигурация ищется в файле `environment.properties` в рабочем каталоге, затем в `environment.property`, затем в classpath. Путь можно явно задать системным свойством `-Dconfig.path=<файл>` (поддерживаются `.properties`, `.property`, `.yml`, `.yaml`, `.xml`).
 
@@ -54,6 +71,32 @@ java -jar target/itteamfinder.jar load-text-file --file=pom.xml --expected-lines
 # История изменений
 java -Dconfig.path=environment.properties -jar target/itteamfinder.jar history --status=SUCCESS
 ```
+
+### Поддержка PostgreSQL
+
+По умолчанию проект настроен на работу с **HSQLDB** (файловый режим), но поддерживает **PostgreSQL**.
+
+**Для переключения на PostgreSQL:**
+
+1. Убедитесь, что PostgreSQL запущен и база данных `itteamfinder` создана
+2. Используйте конфигурационный файл `environment.properties` (или `.yml`, `.xml`) с настройками:
+   - `db.platform=postgres`
+   - `db.url=jdbc:postgresql://localhost:5432/itteamfinder`
+   - `db.user=postgres` (или ваш пользователь)
+   - `db.password=` (ваш пароль)
+
+**Пример `environment.properties` для PostgreSQL:**
+```properties
+db.platform=postgres
+db.url=jdbc:postgresql://localhost:5432/itteamfinder
+db.user=postgres
+db.password=
+```
+
+**Доступные платформы** (параметр `db.platform`):
+- `hsqldb` — HSQLDB файловый режим (по умолчанию)
+- `mysql` — MySQL/JConnector
+- `postgres` — PostgreSQL (добавлена в версии 1.0.0)
 
 ### Команды CLI
 
@@ -107,7 +150,8 @@ src/main/java/ru/sfedu/itteamfinder/
   ItTeamFinderClient.java        — фасад API и точка входа (main)
   Constants.java                 — константы конфигурации и ограничения
   api/ItTeamFinderService.java   — бизнес-логика и журналирование истории
-  api/cli/CliRunner.java         — консольные команды
+  api/cli/CliRunner.java         — консольные команды (командный режим)
+  api/cli/CliMenu.java           — интерактивное консольное меню
   api/dto/                       — CandidateMatch, EmployeeProfile, SkillLevelView, ApplicationDetails
   config/                        — AppConfig, ConfigReader, ридеры/утилиты properties/YAML/XML
   data/                          — IDataProvider, InMemoryDataProvider, фабрика и реестр провайдеров
@@ -117,7 +161,7 @@ src/main/java/ru/sfedu/itteamfinder/
   validation/Validator.java      — проверка входных данных
   exception/                     — иерархия исключений
 src/main/resources/              — environment.properties/.yml/.xml, log4j2.properties, log4j2.xml
-src/test/java/...                — 97 тестов JUnit 5 (TestBase и наборы тестов)
+src/test/java/...                — 99 тестов JUnit 5 (TestBase и наборы тестов)
 docs/diagrams/                   — диаграммы (PNG)
 docs/source_plantuml/            — исходники диаграмм PlantUML
 docs/report/                     — пояснительная записка (DOCX, PDF)
@@ -134,7 +178,8 @@ docs/report/                     — пояснительная записка (
 | 5 | CSV/XML CRUD | `DataProviderCsv`, `DataProviderXml`, интерфейс `IDataProvider` | `DataProviderCsvTest`, `DataProviderXmlTest` |
 | 6 | Обработка ошибок | `exception/*`, `try/catch/finally` в `uploadFile`/`loadTextFile`, CLI-коды возврата | `FileAndHistoryClientTest`, `CliRunnerTest` |
 | 7 | JDBC | `DataProviderJdbc`, переключение платформы `hsqldb`/`mysql` через `db.platform` | `DataProviderJdbcTest` |
-| 8 | JUnit-тесты | `TestBase`, позитивные и негативные сценарии для всех методов API | 97 тестов |
+| 8 | JUnit-тесты | `TestBase`, позитивные и негативные сценарии для всех методов API | 99 тестов |
+| 9 | Бизнес-логика и интерактивное CLI | `ItTeamFinderService`, `CliMenu`, `CliRunner`, `ItTeamFinderClient` | `CliMenuTest` и все клиентские тесты |
 
 ## Принятые проектные решения
 

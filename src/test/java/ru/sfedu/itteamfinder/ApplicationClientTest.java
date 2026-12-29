@@ -36,29 +36,29 @@ class ApplicationClientTest extends TestBase {
         secondEmployee = employee("Смирнова Ольга", "Backend-разработчик", 2, department.getId());
         recruiter = recruiter("Иванова Мария");
         vacancy = client.createVacancy("Backend-разработчик", "Описание вакансии", recruiter.getId())
-                .orElseThrow();
+                .get();
     }
 
     @Test
     void applicationCrudAndStatusTransitionsPositive() {
         initReferences();
-        Application created = client.createApplication(vacancy.getId(), employee.getId()).orElseThrow();
+        Application created = client.createApplication(vacancy.getId(), employee.getId()).get();
         assertEquals(vacancy.getId(), created.getVacancyId());
         assertEquals(employee.getId(), created.getEmployeeId());
         assertEquals(ApplicationStatus.NEW, created.getStatus());
         assertEquals(today(), created.getCreatedAt());
-        assertEquals(created, client.getApplicationById(created.getId()).orElseThrow());
+        assertEquals(created, client.getApplicationById(created.getId()).get());
         assertEquals(1, client.getAllApplications().size());
         assertEquals(1, client.viewApplications().size());
         assertEquals(1, client.getApplicationsByVacancy(vacancy.getId()).size());
 
         Application inReview = client.updateApplicationStatus(created.getId(), ApplicationStatus.IN_REVIEW)
-                .orElseThrow();
+                .get();
         assertEquals(ApplicationStatus.IN_REVIEW, inReview.getStatus());
         assertEquals(1, client.viewApplicationsByStatus(ApplicationStatus.IN_REVIEW).size());
         assertTrue(client.viewApplicationsByStatus(ApplicationStatus.NEW).isEmpty());
 
-        ApplicationDetails details = client.viewApplicationDetails(created.getId()).orElseThrow();
+        ApplicationDetails details = client.viewApplicationDetails(created.getId()).get();
         assertEquals(created.getId(), details.getApplication().getId());
         assertEquals("Backend-разработчик", details.getVacancyTitle());
         assertEquals("Петров Алексей", details.getEmployeeFullName());
@@ -66,7 +66,7 @@ class ApplicationClientTest extends TestBase {
         assertFalse(details.toString().isEmpty());
 
         Application accepted = client.updateApplicationStatus(created.getId(), ApplicationStatus.ACCEPTED)
-                .orElseThrow();
+                .get();
         assertEquals(ApplicationStatus.ACCEPTED, accepted.getStatus());
         assertEquals(1, client.viewApplicationsByStatus(ApplicationStatus.ACCEPTED).size());
 
@@ -78,8 +78,8 @@ class ApplicationClientTest extends TestBase {
     @Test
     void applicationRejectionPathAndSortingPositive() {
         initReferences();
-        Application first = client.createApplication(vacancy.getId(), employee.getId()).orElseThrow();
-        Application second = client.createApplication(vacancy.getId(), secondEmployee.getId()).orElseThrow();
+        Application first = client.createApplication(vacancy.getId(), employee.getId()).get();
+        Application second = client.createApplication(vacancy.getId(), secondEmployee.getId()).get();
         client.updateApplicationStatus(first.getId(), ApplicationStatus.REJECTED);
         assertEquals(1, client.viewApplicationsByStatus(ApplicationStatus.REJECTED).size());
         assertEquals(2, client.getAllApplications().size());
@@ -108,7 +108,7 @@ class ApplicationClientTest extends TestBase {
     @Test
     void statusTransitionNegativeScenarios() {
         initReferences();
-        Application application = client.createApplication(vacancy.getId(), employee.getId()).orElseThrow();
+        Application application = client.createApplication(vacancy.getId(), employee.getId()).get();
 
         assertThrows(ValidationException.class, () -> client.updateApplicationStatus(null, ApplicationStatus.NEW));
         assertThrows(ValidationException.class, () -> client.updateApplicationStatus(application.getId(), null));
@@ -130,13 +130,13 @@ class ApplicationClientTest extends TestBase {
                 () -> client.updateApplicationStatus(application.getId(), ApplicationStatus.ACCEPTED));
         assertThrows(ValidationException.class,
                 () -> client.updateApplicationStatus(application.getId(), ApplicationStatus.NEW));
-        assertEquals(ApplicationStatus.REJECTED, client.getApplicationById(application.getId()).orElseThrow().getStatus());
+        assertEquals(ApplicationStatus.REJECTED, client.getApplicationById(application.getId()).get().getStatus());
     }
 
     @Test
     void applicationQueryNegativeScenarios() {
         initReferences();
-        Application application = client.createApplication(vacancy.getId(), employee.getId()).orElseThrow();
+        Application application = client.createApplication(vacancy.getId(), employee.getId()).get();
 
         assertThrows(ValidationException.class, () -> client.getApplicationById(null));
         assertFalse(client.getApplicationById(UUID.randomUUID()).isPresent());

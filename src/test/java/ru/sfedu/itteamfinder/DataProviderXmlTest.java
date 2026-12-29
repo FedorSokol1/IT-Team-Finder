@@ -40,7 +40,7 @@ class DataProviderXmlTest extends AbstractDataProviderTest {
         assertTrue(content.contains(first.getId().toString()));
         assertTrue(content.contains("Аналитика"));
         assertEquals(2, registry.get(Department.class).getAllRecords().size());
-        assertEquals(first, registry.get(Department.class).getRecordById(first.getId()).orElseThrow());
+        assertEquals(first, registry.get(Department.class).getRecordById(first.getId()).get());
     }
 
     @Test

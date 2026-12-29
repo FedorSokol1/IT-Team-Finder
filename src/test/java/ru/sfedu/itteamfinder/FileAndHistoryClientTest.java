@@ -84,7 +84,7 @@ class FileAndHistoryClientTest extends TestBase {
         assertTrue(all.stream().anyMatch(h -> h.getMethodName().equals("deleteDepartment")));
 
         HistoryContent createRecord = all.stream()
-                .filter(h -> h.getMethodName().equals("createDepartment")).findFirst().orElseThrow();
+                .filter(h -> h.getMethodName().equals("createDepartment")).findFirst().get();
         assertEquals("system", createRecord.getActor());
         assertNotNull(createRecord.getCreatedDate());
         assertNotNull(createRecord.getId());
@@ -95,7 +95,7 @@ class FileAndHistoryClientTest extends TestBase {
         assertEquals(3, client.getHistoryForObject(created.getId()).size());
         assertEquals(3, client.getHistoryByStatus(HistoryStatus.SUCCESS).size());
         assertTrue(client.getHistoryByStatus(HistoryStatus.FAULT).isEmpty());
-        assertEquals(createRecord, client.getHistoryById(createRecord.getId()).orElseThrow());
+        assertEquals(createRecord, client.getHistoryById(createRecord.getId()).get());
     }
 
     @Test

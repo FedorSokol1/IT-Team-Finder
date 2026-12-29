@@ -26,17 +26,17 @@ class DepartmentRecruiterSkillClientTest extends TestBase {
 
     @Test
     void departmentCrudPositive() {
-        Department created = client.createDepartment("  Backend  ", "  Серверная разработка  ").orElseThrow();
+        Department created = client.createDepartment("  Backend  ", "  Серверная разработка  ").get();
         assertNotNull(created.getId());
         assertEquals("Backend", created.getName());
         assertEquals("Серверная разработка", created.getDescription());
 
-        assertEquals(created, client.getDepartmentById(created.getId()).orElseThrow());
+        assertEquals(created, client.getDepartmentById(created.getId()).get());
         assertEquals(1, client.getAllDepartments().size());
 
-        Department updated = client.updateDepartment(created.getId(), "Platform", "Платформа").orElseThrow();
+        Department updated = client.updateDepartment(created.getId(), "Platform", "Платформа").get();
         assertEquals("Platform", updated.getName());
-        assertEquals(updated, client.getDepartmentById(created.getId()).orElseThrow());
+        assertEquals(updated, client.getDepartmentById(created.getId()).get());
 
         assertTrue(client.deleteDepartment(created.getId()));
         assertFalse(client.getDepartmentById(created.getId()).isPresent());
@@ -79,18 +79,18 @@ class DepartmentRecruiterSkillClientTest extends TestBase {
     @Test
     void recruiterCrudPositive() {
         Recruiter created = client.createRecruiter("  Иванова Мария ", " maria@example.com ", " IT-рекрутинг ")
-                .orElseThrow();
+                .get();
         assertEquals("Иванова Мария", created.getFullName());
         assertEquals("maria@example.com", created.getEmail());
         assertEquals("IT-рекрутинг", created.getSpecialization());
-        assertEquals(created, client.getRecruiterById(created.getId()).orElseThrow());
+        assertEquals(created, client.getRecruiterById(created.getId()).get());
         assertEquals(1, client.getAllRecruiters().size());
 
         Recruiter updated = client.updateRecruiter(created.getId(), "Иванова Мария Сергеевна",
-                "maria.new@example.com", "Технический рекрутинг").orElseThrow();
+                "maria.new@example.com", "Технический рекрутинг").get();
         assertEquals("Иванова Мария Сергеевна", updated.getFullName());
         assertEquals("maria.new@example.com", updated.getEmail());
-        assertEquals(updated, client.getRecruiterById(created.getId()).orElseThrow());
+        assertEquals(updated, client.getRecruiterById(created.getId()).get());
 
         assertTrue(client.deleteRecruiter(created.getId()));
         assertFalse(client.getRecruiterById(created.getId()).isPresent());
@@ -119,16 +119,16 @@ class DepartmentRecruiterSkillClientTest extends TestBase {
 
     @Test
     void skillCrudPositive() {
-        Skill created = client.createSkill("  Java ", " Языки программирования ").orElseThrow();
+        Skill created = client.createSkill("  Java ", " Языки программирования ").get();
         assertEquals("Java", created.getName());
         assertEquals("Языки программирования", created.getCategory());
-        assertEquals(created, client.getSkillById(created.getId()).orElseThrow());
+        assertEquals(created, client.getSkillById(created.getId()).get());
         assertEquals(1, client.getAllSkills().size());
 
-        Skill updated = client.updateSkill(created.getId(), "Java 17", "Backend").orElseThrow();
+        Skill updated = client.updateSkill(created.getId(), "Java 17", "Backend").get();
         assertEquals("Java 17", updated.getName());
         assertEquals("Backend", updated.getCategory());
-        assertEquals(updated, client.getSkillById(created.getId()).orElseThrow());
+        assertEquals(updated, client.getSkillById(created.getId()).get());
 
         assertTrue(client.deleteSkill(created.getId()));
         assertFalse(client.getSkillById(created.getId()).isPresent());
@@ -155,7 +155,7 @@ class DepartmentRecruiterSkillClientTest extends TestBase {
         assertThrows(ValidationException.class, () -> client.deleteSkill(java.getId()));
 
         Recruiter recruiter = recruiter("Иванова");
-        Vacancy vacancy = client.createVacancy("Backend", "Описание", recruiter.getId()).orElseThrow();
+        Vacancy vacancy = client.createVacancy("Backend", "Описание", recruiter.getId()).get();
         client.addVacancyRequirement(vacancy.getId(), sql.getId(), 3);
         assertThrows(ValidationException.class, () -> client.deleteSkill(sql.getId()));
         assertTrue(client.getSkillById(java.getId()).isPresent());

@@ -105,7 +105,7 @@ class MongoHistoryRepositoryTest extends TestBase {
                 new ru.sfedu.itteamfinder.data.DataProviderRegistry(config,
                         ru.sfedu.itteamfinder.data.StorageType.MEMORY), service);
 
-        Department created = business.createDepartment("Backend", "Серверная разработка").orElseThrow();
+        Department created = business.createDepartment("Backend", "Серверная разработка").get();
         business.updateDepartment(created.getId(), "Backend-2", "Обновлённое описание");
         assertThrows(RuntimeException.class, () -> business.createDepartment("", "Некорректные данные"));
 

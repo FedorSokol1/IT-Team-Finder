@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config>
-    <property name="storage.type" value="csv"/>
-    <property name="storage.csv.dir" value="data/csv"/>
-    <property name="storage.xml.dir" value="data/xml"/>
+    <property name="db.platform" value="postgres"/>
 
-    <property name="db.platform" value="hsqldb"/>
-    <property name="db.url" value="jdbc:hsqldb:file:./data/itteamfinder;shutdown=true"/>
-    <property name="db.user" value="SA"/>
+    <property name="db.url" value="jdbc:postgresql://localhost:5432/itteamfinder?user=postgres&password="/>
+    <property name="db.user" value="postgres"/>
     <property name="db.password" value=""/>
 
     <property name="history.type" value="mongo"/>
@@ -15,24 +12,24 @@
     <property name="mongo.collection" value="history"/>
 
     <list name="demo.planets">
-        <item>Земля</item>
-        <item>Сатурн</item>
-        <item>Марс</item>
-        <item>Венера</item>
+        <item>Earth</item>
+        <item>Saturn</item>
+        <item>Mars</item>
+        <item>Venus</item>
     </list>
 
     <map name="demo.months">
-        <entry key="1" value="Январь"/>
-        <entry key="2" value="Февраль"/>
-        <entry key="3" value="Март"/>
-        <entry key="4" value="Апрель"/>
-        <entry key="5" value="Май"/>
-        <entry key="6" value="Июнь"/>
-        <entry key="7" value="Июль"/>
-        <entry key="8" value="Август"/>
-        <entry key="9" value="Сентябрь"/>
-        <entry key="10" value="Октябрь"/>
-        <entry key="11" value="Ноябрь"/>
-        <entry key="12" value="Декабрь"/>
+        <entry key="1" value="January"/>
+        <entry key="2" value="February"/>
+        <entry key="3" value="March"/>
+        <entry key="4" value="April"/>
+        <entry key="5" value="May"/>
+        <entry key="6" value="June"/>
+        <entry key="7" value="July"/>
+        <entry key="8" value="August"/>
+        <entry key="9" value="September"/>
+        <entry key="10" value="October"/>
+        <entry key="11" value="November"/>
+        <entry key="12" value="December"/>
     </map>
 </config>

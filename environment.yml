@@ -1,17 +1,14 @@
-# Переменные окружения приложения IT Team Finder (формат YAML)
-storage:
-  type: csv
-  csv:
-    dir: data/csv
-  xml:
-    dir: data/xml
-
+# Database platform: hsqldb, mysql, or postgres
 db:
-  platform: hsqldb
-  url: jdbc:hsqldb:file:./data/itteamfinder;shutdown=true
-  user: SA
+  platform: postgres
+
+# PostgreSQL connection (without sslmode since server doesn't support SSL)
+db:
+  url: jdbc:postgresql://localhost:5432/itteamfinder?user=postgres&password=
+  user: postgres
   password: ""
 
+# History type: mongo or memory
 history:
   type: mongo
 
@@ -20,22 +17,23 @@ mongo:
   database: itteamfinder
   collection: history
 
+# Demonstration data
 demo:
   planets:
-    - Земля
-    - Сатурн
-    - Марс
-    - Венера
+    - Earth
+    - Saturn
+    - Mars
+    - Venus
   months:
-    1: Январь
-    2: Февраль
-    3: Март
-    4: Апрель
-    5: Май
-    6: Июнь
-    7: Июль
-    8: Август
-    9: Сентябрь
-    10: Октябрь
-    11: Ноябрь
-    12: Декабрь
+    1: January
+    2: February
+    3: March
+    4: April
+    5: May
+    6: June
+    7: July
+    8: August
+    9: September
+    10: October
+    11: November
+    12: December

@@ -80,13 +80,13 @@ abstract class AbstractDataProviderTest extends TestBase {
 
         T saved = provider.saveRecord(entity);
         assertEquals(entity, saved, clazz.getSimpleName() + ": saveRecord");
-        assertEquals(entity, provider.getRecordById(entity.getId()).orElseThrow(),
+        assertEquals(entity, provider.getRecordById(entity.getId()).get(),
                 clazz.getSimpleName() + ": getRecordById");
         assertEquals(1, provider.getAllRecords().size(), clazz.getSimpleName() + ": getAllRecords");
 
         T updatedResult = provider.updateRecord(updated);
         assertEquals(updated, updatedResult, clazz.getSimpleName() + ": updateRecord");
-        assertEquals(updated, provider.getRecordById(entity.getId()).orElseThrow(),
+        assertEquals(updated, provider.getRecordById(entity.getId()).get(),
                 clazz.getSimpleName() + ": чтение после обновления");
 
         assertTrue(provider.deleteRecord(entity), clazz.getSimpleName() + ": deleteRecord(T)");
@@ -121,6 +121,6 @@ abstract class AbstractDataProviderTest extends TestBase {
 
         DataProviderRegistry second = registry();
         assertEquals(department, second.get(Department.class)
-                .getRecordById(department.getId()).orElseThrow());
+                .getRecordById(department.getId()).get());
     }
 }

@@ -33,21 +33,21 @@ class ProjectAssignmentClientTest extends TestBase {
     @Test
     void projectCrudPositive() {
         Project created = client.createProject("  Портал подбора команд ", " Описание проекта ",
-                start(), end()).orElseThrow();
+                start(), end()).get();
         assertEquals("Портал подбора команд", created.getName());
         assertEquals("Описание проекта", created.getDescription());
         assertEquals(start(), created.getStartDate());
         assertEquals(end(), created.getEndDate());
-        assertEquals(created, client.getProjectById(created.getId()).orElseThrow());
+        assertEquals(created, client.getProjectById(created.getId()).get());
         assertEquals(1, client.getAllProjects().size());
 
         Project updated = client.updateProject(created.getId(), "Портал подбора IT-команд",
-                "Обновлённое описание", start().plusDays(1), end().plusDays(5)).orElseThrow();
+                "Обновлённое описание", start().plusDays(1), end().plusDays(5)).get();
         assertEquals("Портал подбора IT-команд", updated.getName());
         assertEquals("Обновлённое описание", updated.getDescription());
         assertEquals(start().plusDays(1), updated.getStartDate());
         assertEquals(end().plusDays(5), updated.getEndDate());
-        assertEquals(updated, client.getProjectById(created.getId()).orElseThrow());
+        assertEquals(updated, client.getProjectById(created.getId()).get());
 
         assertTrue(client.deleteProject(created.getId()));
         assertFalse(client.getProjectById(created.getId()).isPresent());
@@ -67,7 +67,7 @@ class ProjectAssignmentClientTest extends TestBase {
 
     @Test
     void projectNegativeScenarios() {
-        Project project = client.createProject("Проект", "Описание", start(), end()).orElseThrow();
+        Project project = client.createProject("Проект", "Описание", start(), end()).get();
 
         assertThrows(ValidationException.class, () -> client.createProject("", "Описание", start(), end()));
         assertThrows(ValidationException.class, () -> client.createProject("Проект", " ", start(), end()));
@@ -94,7 +94,7 @@ class ProjectAssignmentClientTest extends TestBase {
     void updateProjectRejectsShrinkingBelowAssignments() {
         Department department = department("Backend");
         Employee employee = employee("Петров", "Backend-разработчик", 3, department.getId());
-        Project project = client.createProject("Проект", "Описание", start(), end()).orElseThrow();
+        Project project = client.createProject("Проект", "Описание", start(), end()).get();
         client.assignEmployeeToProject(project.getId(), employee.getId(), "Разработчик", start(), end());
 
         assertThrows(ValidationException.class,
@@ -108,26 +108,26 @@ class ProjectAssignmentClientTest extends TestBase {
     void assignmentCrudPositive() {
         Department department = department("Backend");
         Employee employee = employee("Петров", "Backend-разработчик", 3, department.getId());
-        Project project = client.createProject("Проект", "Описание", start(), end()).orElseThrow();
+        Project project = client.createProject("Проект", "Описание", start(), end()).get();
 
         Assignment created = client.assignEmployeeToProject(project.getId(), employee.getId(),
-                "  Техлид ", start(), end().minusMonths(1)).orElseThrow();
+                "  Техлид ", start(), end().minusMonths(1)).get();
         assertEquals(project.getId(), created.getProjectId());
         assertEquals(employee.getId(), created.getEmployeeId());
         assertEquals("Техлид", created.getRole());
         assertEquals(start(), created.getStartDate());
         assertEquals(end().minusMonths(1), created.getEndDate());
-        assertEquals(created, client.getAssignmentById(created.getId()).orElseThrow());
+        assertEquals(created, client.getAssignmentById(created.getId()).get());
         assertEquals(1, client.getAllAssignments().size());
         assertEquals(1, client.getAssignmentsByProject(project.getId()).size());
         assertEquals(1, client.getAssignmentsByEmployee(employee.getId()).size());
 
         Assignment updated = client.updateAssignment(created.getId(), "Архитектор",
-                start().plusDays(1), end()).orElseThrow();
+                start().plusDays(1), end()).get();
         assertEquals("Архитектор", updated.getRole());
         assertEquals(start().plusDays(1), updated.getStartDate());
         assertEquals(end(), updated.getEndDate());
-        assertEquals(updated, client.getAssignmentById(created.getId()).orElseThrow());
+        assertEquals(updated, client.getAssignmentById(created.getId()).get());
 
         assertTrue(client.deleteAssignment(created.getId()));
         assertFalse(client.getAssignmentById(created.getId()).isPresent());
@@ -139,7 +139,7 @@ class ProjectAssignmentClientTest extends TestBase {
         Department department = department("Backend");
         Employee first = employee("Петров", "Backend-разработчик", 3, department.getId());
         Employee second = employee("Смирнова", "Аналитик", 2, department.getId());
-        Project project = client.createProject("Проект", "Описание", start(), end()).orElseThrow();
+        Project project = client.createProject("Проект", "Описание", start(), end()).get();
         client.assignEmployeeToProject(project.getId(), first.getId(), "Техлид", start(), end());
         client.assignEmployeeToProject(project.getId(), second.getId(), "Аналитик", start(), end());
         List<Assignment> assignments = client.getAssignmentsByProject(project.getId());
@@ -152,9 +152,9 @@ class ProjectAssignmentClientTest extends TestBase {
         Department department = department("Backend");
         Employee employee = employee("Петров", "Backend-разработчик", 3, department.getId());
         Employee second = employee("Смирнова", "Backend-разработчик", 2, department.getId());
-        Project project = client.createProject("Проект", "Описание", start(), end()).orElseThrow();
+        Project project = client.createProject("Проект", "Описание", start(), end()).get();
         Assignment assignment = client.assignEmployeeToProject(project.getId(), employee.getId(),
-                "Разработчик", start(), end()).orElseThrow();
+                "Разработчик", start(), end()).get();
 
         assertThrows(ValidationException.class,
                 () -> client.assignEmployeeToProject(null, employee.getId(), "Разработчик", start(), end()));
@@ -204,9 +204,9 @@ class ProjectAssignmentClientTest extends TestBase {
     void deleteProjectCascadesAssignmentsButKeepsEmployees() {
         Department department = department("Backend");
         Employee employee = employee("Петров", "Backend-разработчик", 3, department.getId());
-        Project project = client.createProject("Проект", "Описание", start(), end()).orElseThrow();
+        Project project = client.createProject("Проект", "Описание", start(), end()).get();
         Assignment assignment = client.assignEmployeeToProject(project.getId(), employee.getId(),
-                "Разработчик", start(), end()).orElseThrow();
+                "Разработчик", start(), end()).get();
 
         assertTrue(client.deleteProject(project.getId()));
 

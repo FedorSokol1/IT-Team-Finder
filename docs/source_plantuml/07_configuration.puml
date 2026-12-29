@@ -1,0 +1,51 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam linetype ortho
+skinparam rectangle {
+  BackgroundColor #F8FBFE
+  BorderColor #2F5D8A
+  FontColor #1F3864
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #8FAADC
+  FontColor #1F3864
+}
+
+title Переменные окружения IT Team Finder: загрузка и использование
+
+rectangle "Источники конфигурации" as SOURCES {
+  rectangle "Системное свойство JVM\n-Dconfig.path=<файл>" as CP
+  rectangle "Параметр CLI\n--file=<файл>" as FILEOPT
+  rectangle "Поиск по умолчанию\nenvironment.properties\n→ environment.property\n→ classpath" as DEFAULT
+}
+
+rectangle "Определение формата" as FORMAT {
+  rectangle "ConfigFormat.detect(path)\n.properties / .property\n.yml / .yaml\n.xml" as DETECT
+}
+
+rectangle "Чтение файла (ConfigReader)" as READERS {
+  rectangle "PropertiesConfigReader\njava.util.Properties" as PR
+  rectangle "YamlConfigReader\nJackson YAML\nплоские ключи" as YR
+  rectangle "XmlConfigReader\nDOM\nзащита от XXE" as XR
+}
+
+rectangle "AppConfig\ngetString / getInt / getBoolean\ngetList / getIntKeyMap" as APPCONFIG
+rectangle "CLI\nconfig-list --key=...\nconfig-map --key=..." as CLI
+rectangle "Тесты JUnit 5\nConfigurationUtilsTest" as TESTS
+
+CP --> DETECT
+FILEOPT --> DETECT
+DEFAULT --> DETECT
+DETECT --> PR
+DETECT --> YR
+DETECT --> XR
+PR --> APPCONFIG
+YR --> APPCONFIG
+XR --> APPCONFIG
+APPCONFIG --> CLI
+APPCONFIG --> TESTS
+@enduml

@@ -69,7 +69,7 @@ class EmployeeClientTest extends TestBase {
         client.addEmployeeSkill(s.novikova.getId(), s.java.getId(), 2, 12);
         s.recruiter = recruiter("Иванова Мария");
         s.vacancy = client.createVacancy("Backend-разработчик (Java)",
-                "Разработка микросервисов", s.recruiter.getId()).orElseThrow();
+                "Разработка микросервисов", s.recruiter.getId()).get();
         client.addVacancyRequirement(s.vacancy.getId(), s.java.getId(), 4);
         client.addVacancyRequirement(s.vacancy.getId(), s.sql.getId(), 3);
         client.addVacancyRequirement(s.vacancy.getId(), s.spring.getId(), 3);
@@ -82,23 +82,23 @@ class EmployeeClientTest extends TestBase {
         Department analytics = department("Аналитика");
 
         Employee created = client.createEmployee("  Петров Алексей ", " petrov@example.com ",
-                " Backend-разработчик ", 5, backend.getId()).orElseThrow();
+                " Backend-разработчик ", 5, backend.getId()).get();
         assertEquals("Петров Алексей", created.getFullName());
         assertEquals("petrov@example.com", created.getEmail());
         assertEquals("Backend-разработчик", created.getPosition());
         assertEquals(5, created.getExperienceYears());
         assertEquals(backend.getId(), created.getDepartmentId());
-        assertEquals(created, client.getEmployeeById(created.getId()).orElseThrow());
+        assertEquals(created, client.getEmployeeById(created.getId()).get());
         assertEquals(1, client.getAllEmployees().size());
 
         Employee updated = client.updateEmployee(created.getId(), "Петров Алексей Иванович",
-                "petrov.new@example.com", "Ведущий разработчик", 6, analytics.getId()).orElseThrow();
+                "petrov.new@example.com", "Ведущий разработчик", 6, analytics.getId()).get();
         assertEquals("Петров Алексей Иванович", updated.getFullName());
         assertEquals("petrov.new@example.com", updated.getEmail());
         assertEquals("Ведущий разработчик", updated.getPosition());
         assertEquals(6, updated.getExperienceYears());
         assertEquals(analytics.getId(), updated.getDepartmentId());
-        assertEquals(updated, client.getEmployeeById(created.getId()).orElseThrow());
+        assertEquals(updated, client.getEmployeeById(created.getId()).get());
 
         assertTrue(client.deleteEmployee(created.getId()));
         assertFalse(client.getEmployeeById(created.getId()).isPresent());
@@ -143,11 +143,11 @@ class EmployeeClientTest extends TestBase {
     void deleteEmployeeCascadesDependentRecords() {
         Scenario s = scenario();
         client.addEmployeeSkill(s.novikova.getId(), s.sql.getId(), 2, 6);
-        Application application = client.createApplication(s.vacancy.getId(), s.novikova.getId()).orElseThrow();
+        Application application = client.createApplication(s.vacancy.getId(), s.novikova.getId()).get();
         Project project = client.createProject("Проект", "Описание", LocalDate.now(),
-                LocalDate.now().plusMonths(2)).orElseThrow();
+                LocalDate.now().plusMonths(2)).get();
         Assignment assignment = client.assignEmployeeToProject(project.getId(), s.novikova.getId(), "Разработчик",
-                LocalDate.now(), LocalDate.now().plusMonths(1)).orElseThrow();
+                LocalDate.now(), LocalDate.now().plusMonths(1)).get();
 
         assertTrue(client.deleteEmployee(s.novikova.getId()));
 
@@ -171,7 +171,7 @@ class EmployeeClientTest extends TestBase {
         assertEquals("Петров Алексей Иванович", specialists.get(2).getFullName());
         assertEquals("Смирнова Ольга Павловна", specialists.get(3).getFullName());
 
-        EmployeeProfile profile = client.viewSpecialistProfile(s.petrov.getId()).orElseThrow();
+        EmployeeProfile profile = client.viewSpecialistProfile(s.petrov.getId()).get();
         assertEquals(s.petrov.getId(), profile.getEmployee().getId());
         assertEquals("Backend-разработка", profile.getDepartmentName());
         assertEquals(3, profile.getSkills().size());
@@ -186,7 +186,7 @@ class EmployeeClientTest extends TestBase {
         assertFalse(client.viewSpecialistProfile(UUID.randomUUID()).isPresent());
         assertThrows(ValidationException.class, () -> client.viewSpecialistProfile(null));
 
-        EmployeeProfile emptySkillsProfile = client.viewSpecialistProfile(s.novikova.getId()).orElseThrow();
+        EmployeeProfile emptySkillsProfile = client.viewSpecialistProfile(s.novikova.getId()).get();
         assertEquals(1, emptySkillsProfile.getSkills().size());
     }
 
@@ -280,16 +280,16 @@ class EmployeeClientTest extends TestBase {
         Skill java = skill("Java");
         Skill sql = skill("SQL");
 
-        EmployeeSkill first = client.addEmployeeSkill(employee.getId(), java.getId(), 4, 36).orElseThrow();
-        EmployeeSkill second = client.addEmployeeSkill(employee.getId(), sql.getId(), 3, 24).orElseThrow();
-        assertEquals(first, client.getEmployeeSkillById(first.getId()).orElseThrow());
+        EmployeeSkill first = client.addEmployeeSkill(employee.getId(), java.getId(), 4, 36).get();
+        EmployeeSkill second = client.addEmployeeSkill(employee.getId(), sql.getId(), 3, 24).get();
+        assertEquals(first, client.getEmployeeSkillById(first.getId()).get());
         assertEquals(2, client.getEmployeeSkillsByEmployee(employee.getId()).size());
         assertEquals(2, client.getAllEmployeeSkills().size());
 
-        EmployeeSkill updated = client.updateEmployeeSkill(first.getId(), 5, 48).orElseThrow();
+        EmployeeSkill updated = client.updateEmployeeSkill(first.getId(), 5, 48).get();
         assertEquals(5, updated.getProficiencyLevel());
         assertEquals(48, updated.getExperienceMonths());
-        assertEquals(updated, client.getEmployeeSkillById(first.getId()).orElseThrow());
+        assertEquals(updated, client.getEmployeeSkillById(first.getId()).get());
 
         assertTrue(client.deleteEmployeeSkill(second.getId()));
         assertFalse(client.getEmployeeSkillById(second.getId()).isPresent());
@@ -301,7 +301,7 @@ class EmployeeClientTest extends TestBase {
         Department backend = department("Backend");
         Employee employee = employee("Петров", "Backend-разработчик", 3, backend.getId());
         Skill java = skill("Java");
-        EmployeeSkill link = client.addEmployeeSkill(employee.getId(), java.getId(), 4, 36).orElseThrow();
+        EmployeeSkill link = client.addEmployeeSkill(employee.getId(), java.getId(), 4, 36).get();
 
         assertThrows(ValidationException.class, () -> client.addEmployeeSkill(null, java.getId(), 3, 10));
         assertThrows(ValidationException.class, () -> client.addEmployeeSkill(employee.getId(), null, 3, 10));
@@ -332,7 +332,7 @@ class EmployeeClientTest extends TestBase {
         assertEquals(1, matching.size());
         assertEquals(s.petrov.getId(), matching.get(0).getId());
 
-        Vacancy emptyVacancy = client.createVacancy("Без требований", "Описание", s.recruiter.getId()).orElseThrow();
+        Vacancy emptyVacancy = client.createVacancy("Без требований", "Описание", s.recruiter.getId()).get();
         assertTrue(client.searchByVacancyRequirements(emptyVacancy.getId()).isEmpty());
 
         assertThrows(ValidationException.class, () -> client.searchByVacancyRequirements(null));
@@ -380,7 +380,7 @@ class EmployeeClientTest extends TestBase {
     @Test
     void selectCandidatesReturnsEmptyForVacancyWithoutRequirementsAndThrowsForInvalidInput() {
         Scenario s = scenario();
-        Vacancy emptyVacancy = client.createVacancy("Без требований", "Описание", s.recruiter.getId()).orElseThrow();
+        Vacancy emptyVacancy = client.createVacancy("Без требований", "Описание", s.recruiter.getId()).get();
         assertTrue(client.selectCandidates(emptyVacancy.getId()).isEmpty());
         assertThrows(ValidationException.class, () -> client.selectCandidates(null));
         assertThrows(EntityNotFoundException.class, () -> client.selectCandidates(UUID.randomUUID()));
