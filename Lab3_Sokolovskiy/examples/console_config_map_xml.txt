@@ -1,6 +1,0 @@
-Чтение Map<Integer, String> demo.months из XML (config-map --file)
-==============================================================================
-
-$ java -jar target\itteamfinder.jar config-map --key=demo.months --file=src/main/resources/environment.xml
-2026-12-25 11:13:49.680 [main] INFO  ru.sfedu.itteamfinder.api.cli.CliRunner - Map<Integer, String> для ключа 'demo.months': {1=Январь, 2=Февраль, 3=Март, 4=Апрель, 5=Май, 6=Июнь, 7=Июль, 8=Август, 9=Сентябрь, 10=Октябрь, 11=Ноябрь, 12=Декабрь}
-EXIT=0
